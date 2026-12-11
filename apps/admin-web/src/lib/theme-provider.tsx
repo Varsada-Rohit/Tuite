@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, useLayoutEffect, useCallback } from 'react';
-import { brandColorsCssVars, type BrandColors } from '@tuite/design-tokens';
+import { deriveBrandCssVars, defaultBrandColors } from '@tuite/design-tokens';
 import type { TenantProfile } from '@tuite/shared-types';
 import { api } from './api';
 import { useAuth } from './auth-context';
@@ -44,12 +44,10 @@ function writeCachedTenant(profile: TenantProfile | null) {
  * dynamically reflect the tenant's branding.
  */
 function applyThemeToDOM(profile: TenantProfile) {
-  const brandOverrides: Partial<BrandColors> = {
-    primary: profile.primaryColor,
-    secondary: profile.secondaryColor,
-  };
-
-  const cssVars = brandColorsCssVars(brandOverrides);
+  const cssVars = deriveBrandCssVars(
+    profile.primaryColor || defaultBrandColors.primary,
+    profile.secondaryColor || defaultBrandColors.secondary,
+  );
 
   const root = document.documentElement;
   for (const [prop, value] of Object.entries(cssVars)) {

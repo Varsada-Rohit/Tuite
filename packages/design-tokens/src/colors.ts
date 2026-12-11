@@ -96,6 +96,110 @@ export const defaultBrandColors: BrandColors = {
 } as const;
 
 // ---------------------------------------------------------------------------
+// Fixed system neutrals (identical for every tenant, never themed)
+// ---------------------------------------------------------------------------
+
+export const systemColors = {
+  surface: '#F5F5F7',
+  text: '#1D1D1F',
+  textMuted: '#6E6E73',
+  border: '#E5E7EB',
+} as const;
+
+// ---------------------------------------------------------------------------
+// Tenant colour derivation + contrast helpers
+// ---------------------------------------------------------------------------
+
+function parseHex(hex: string): [number, number, number] | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  let h = m[1];
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function toHex([r, g, b]: [number, number, number]): string {
+  const c = (v: number) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
+  return `#${c(r)}${c(g)}${c(b)}`.toUpperCase();
+}
+
+/** Mix a colour towards white (amount 0..1). */
+function lighten(hex: string, amount: number): string {
+  const rgb = parseHex(hex);
+  if (!rgb) return hex;
+  return toHex(rgb.map((v) => v + (255 - v) * amount) as [number, number, number]);
+}
+
+/** Mix a colour towards black (amount 0..1). */
+function darken(hex: string, amount: number): string {
+  const rgb = parseHex(hex);
+  if (!rgb) return hex;
+  return toHex(rgb.map((v) => v * (1 - amount)) as [number, number, number]);
+}
+
+/** WCAG relative luminance (0..1). */
+export function relativeLuminance(hex: string): number {
+  const rgb = parseHex(hex);
+  if (!rgb) return 0;
+  const [r, g, b] = rgb.map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio between two colours. */
+export function contrastRatio(a: string, b: string): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** Text colour (white or charcoal) with the best contrast on a filled brand surface. */
+export function onColor(background: string): string {
+  return contrastRatio(background, '#FFFFFF') >= contrastRatio(background, systemColors.text)
+    ? '#FFFFFF'
+    : systemColors.text;
+}
+
+/** Darkens a colour by at least 25% and further until it reaches 4.5:1 on white. */
+function readableDark(hex: string): string {
+  let amount = 0.25;
+  let out = darken(hex, amount);
+  while (contrastRatio(out, '#FFFFFF') < 4.5 && amount < 0.9) {
+    amount += 0.05;
+    out = darken(hex, amount);
+  }
+  return out;
+}
+
+/**
+ * Derives the full set of brand CSS variables from a tenant's primary and
+ * secondary colours: light/dark variants, on-colour text, and a text-safe
+ * primary for links (falls back to the dark variant when contrast is < 4.5:1).
+ */
+export function deriveBrandCssVars(primary: string, secondary: string): Record<string, string> {
+  const p = parseHex(primary) ? primary : defaultBrandColors.primary;
+  const s = parseHex(secondary) ? secondary : defaultBrandColors.secondary;
+  const primaryDark = readableDark(p);
+  const secondaryDark = readableDark(s);
+  return {
+    ...brandColorsCssVars({
+      primary: p,
+      primaryLight: lighten(p, 0.88),
+      primaryDark,
+      secondary: s,
+      secondaryLight: lighten(s, 0.88),
+      secondaryDark,
+    }),
+    '--tuite-color-on-primary': onColor(p),
+    '--tuite-color-on-secondary': onColor(s),
+    '--tuite-color-primary-text': contrastRatio(p, '#FFFFFF') >= 4.5 ? p : primaryDark,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // CSS variable mapping helper (web consumers only)
 // ---------------------------------------------------------------------------
 

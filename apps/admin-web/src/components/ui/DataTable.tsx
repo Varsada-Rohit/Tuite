@@ -49,7 +49,7 @@ export function DataTable<T>({
     <div
       style={{
         overflowX: 'auto',
-        border: '1px solid var(--tuite-gray-200)',
+        border: '1px solid var(--tuite-border)',
         borderRadius: 'var(--tuite-radius-lg)',
         backgroundColor: 'var(--tuite-white)',
       }}
@@ -73,10 +73,10 @@ export function DataTable<T>({
                   fontWeight: 600,
                   fontSize: '12px',
                   textTransform: 'uppercase' as const,
-                  letterSpacing: '0.05em',
+                  letterSpacing: '0.04em',
                   color: 'var(--tuite-gray-500)',
-                  backgroundColor: 'var(--tuite-gray-50)',
-                  borderBottom: '1px solid var(--tuite-gray-200)',
+                  backgroundColor: 'var(--tuite-surface)',
+                  borderBottom: '1px solid var(--tuite-border)',
                   width: col.width,
                 }}
               >
@@ -103,7 +103,7 @@ export function DataTable<T>({
             data.map((item) => (
               <tr
                 key={keyExtractor(item)}
-                style={{ borderBottom: '1px solid var(--tuite-gray-100)' }}
+                style={{ borderBottom: '1px solid var(--tuite-border)' }}
                 onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--tuite-gray-50)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
               >
@@ -111,8 +111,8 @@ export function DataTable<T>({
                   <td
                     key={col.key}
                     style={{
-                      padding: '12px 16px',
-                      color: 'var(--tuite-gray-700)',
+                      padding: '14px 16px',
+                      color: 'var(--tuite-text)',
                     }}
                   >
                     {col.render

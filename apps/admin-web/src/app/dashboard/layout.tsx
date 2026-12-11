@@ -24,6 +24,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { user, isLoading, isAuthenticated, logout } = useAuth();
   const { tenant } = useTheme();
   const { hasFeature } = useFeatureFlags();
+  const [isSidebarOpen, setIsSidebarOpen] = React.useState(false);
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -54,12 +55,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
+      {/* Mobile sidebar overlay */}
+      <div
+        className={`sidebar-overlay${isSidebarOpen ? ' sidebar-open' : ''}`}
+        onClick={() => setIsSidebarOpen(false)}
+      />
+
       {/* Sidebar */}
       <aside
+        className={`dashboard-sidebar${isSidebarOpen ? ' sidebar-open' : ''}`}
         style={{
           width: '260px',
-          backgroundColor: 'var(--tuite-gray-900)',
-          color: 'var(--tuite-white)',
+          backgroundColor: 'var(--tuite-white)',
+          color: 'var(--tuite-text)',
+          borderRight: '1px solid var(--tuite-border)',
           display: 'flex',
           flexDirection: 'column',
           flexShrink: 0,
@@ -69,7 +78,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div
           style={{
             padding: 'var(--tuite-space-lg)',
-            borderBottom: '1px solid rgba(255,255,255,0.1)',
+            borderBottom: '1px solid var(--tuite-border)',
           }}
         >
           {tenant?.logoUrl ? (
@@ -84,13 +93,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 fontFamily: 'var(--tuite-font-display)',
                 fontSize: '20px',
                 fontWeight: 700,
-                color: 'var(--tuite-color-primary-light)',
+                color: 'var(--tuite-text)',
               }}
             >
               {tenant?.name || 'Tuite'}
             </div>
           )}
-          <div style={{ fontSize: '12px', color: 'var(--tuite-gray-400)', marginTop: '4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--tuite-text-muted)', marginTop: '4px' }}>
             Admin Dashboard
           </div>
         </div>
@@ -103,6 +112,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <a
                 key={item.href}
                 href={item.href}
+                onClick={() => setIsSidebarOpen(false)}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -110,22 +120,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   padding: '10px 14px',
                   borderRadius: 'var(--tuite-radius-md)',
                   fontSize: '14px',
-                  fontWeight: isActive ? 600 : 400,
-                  color: isActive ? 'var(--tuite-white)' : 'var(--tuite-gray-400)',
-                  backgroundColor: isActive ? 'var(--tuite-color-primary)' : 'transparent',
+                  fontWeight: isActive ? 600 : 500,
+                  color: isActive ? 'var(--tuite-color-primary-dark)' : 'var(--tuite-text-muted)',
+                  backgroundColor: isActive ? 'var(--tuite-color-primary-light)' : 'transparent',
                   textDecoration: 'none',
                   transition: 'all var(--tuite-transition-fast)',
                 }}
                 onMouseEnter={(e) => {
                   if (!isActive) {
-                    e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.08)';
-                    e.currentTarget.style.color = 'var(--tuite-white)';
+                    e.currentTarget.style.backgroundColor = 'var(--tuite-surface)';
+                    e.currentTarget.style.color = 'var(--tuite-text)';
                   }
                 }}
                 onMouseLeave={(e) => {
                   if (!isActive) {
                     e.currentTarget.style.backgroundColor = 'transparent';
-                    e.currentTarget.style.color = 'var(--tuite-gray-400)';
+                    e.currentTarget.style.color = 'var(--tuite-text-muted)';
                   }
                 }}
               >
@@ -140,13 +150,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div
           style={{
             padding: 'var(--tuite-space-md) var(--tuite-space-lg)',
-            borderTop: '1px solid rgba(255,255,255,0.1)',
+            borderTop: '1px solid var(--tuite-border)',
           }}
         >
-          <div style={{ fontSize: '13px', color: 'var(--tuite-gray-300)', marginBottom: '4px' }}>
+          <div style={{ fontSize: '13px', color: 'var(--tuite-text)', fontWeight: 500, marginBottom: '4px' }}>
             {user?.fullName || 'User'}
           </div>
-          <div style={{ fontSize: '11px', color: 'var(--tuite-gray-500)', marginBottom: '12px' }}>
+          <div style={{ fontSize: '11px', color: 'var(--tuite-text-muted)', marginBottom: '12px' }}>
             {user?.role}
           </div>
           <button
@@ -156,20 +166,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               padding: '8px',
               fontSize: '13px',
               fontWeight: 500,
-              color: 'var(--tuite-gray-400)',
-              backgroundColor: 'rgba(255,255,255,0.05)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: 'var(--tuite-radius-md)',
+              color: 'var(--tuite-text-muted)',
+              backgroundColor: 'transparent',
+              border: '1px solid var(--tuite-border)',
+              borderRadius: 'var(--tuite-radius-full)',
               cursor: 'pointer',
               transition: 'all var(--tuite-transition-fast)',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.1)';
-              e.currentTarget.style.color = 'var(--tuite-white)';
+              e.currentTarget.style.backgroundColor = 'var(--tuite-surface)';
+              e.currentTarget.style.color = 'var(--tuite-text)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.05)';
-              e.currentTarget.style.color = 'var(--tuite-gray-400)';
+              e.currentTarget.style.backgroundColor = 'transparent';
+              e.currentTarget.style.color = 'var(--tuite-text-muted)';
             }}
           >
             Sign Out
@@ -178,18 +188,26 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </aside>
 
       {/* Main Content */}
-      <main style={{ flex: 1, overflow: 'auto' }}>
+      <main style={{ flex: 1, overflow: 'auto', minWidth: 0 }}>
         {/* Top Bar */}
         <header
+          className="dashboard-topbar"
           style={{
             padding: 'var(--tuite-space-md) var(--tuite-space-xl)',
             backgroundColor: 'var(--tuite-white)',
-            borderBottom: '1px solid var(--tuite-gray-200)',
+            borderBottom: '1px solid var(--tuite-border)',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'space-between',
+            gap: '8px',
           }}
         >
+          <button
+            className="mobile-menu-btn"
+            onClick={() => setIsSidebarOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+          >
+            ☰
+          </button>
           <h1
             style={{
               fontSize: '20px',
@@ -205,6 +223,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
         {/* Page Content */}
         <div
+          className="dashboard-content"
           style={{
             padding: 'var(--tuite-space-xl)',
             animation: 'fadeIn 0.3s ease',

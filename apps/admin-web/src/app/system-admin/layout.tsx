@@ -37,14 +37,16 @@ export default function SystemAdminLayout({ children }: { children: React.ReactN
   if (isAuthenticated && user?.role !== 'SUPER_ADMIN') return null;
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: 'var(--tuite-gray-50)' }}>
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--tuite-surface)' }}>
       {/* Top Navbar for Super Admin */}
       {isAuthenticated && user?.role === 'SUPER_ADMIN' && (
         <header
+          className="system-admin-header"
           style={{
             height: '64px',
-            backgroundColor: 'var(--tuite-gray-900)',
-            color: 'var(--tuite-white)',
+            backgroundColor: 'var(--tuite-white)',
+            borderBottom: '1px solid var(--tuite-border)',
+            color: 'var(--tuite-text)',
             display: 'flex',
             alignItems: 'center',
             padding: '0 var(--tuite-space-xl)',
@@ -52,18 +54,18 @@ export default function SystemAdminLayout({ children }: { children: React.ReactN
           }}
         >
           <div style={{ fontWeight: 600, fontSize: '18px', letterSpacing: '-0.02em' }}>
-            Tuite <span style={{ color: 'var(--tuite-gray-400)', fontWeight: 400 }}>System Admin</span>
+            Tuite <span style={{ color: 'var(--tuite-text-muted)', fontWeight: 400 }}>System Admin</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--tuite-space-md)' }}>
-            <span style={{ fontSize: '14px', color: 'var(--tuite-gray-300)' }}>{user.phone}</span>
+            <span style={{ fontSize: '14px', color: 'var(--tuite-text-muted)' }}>{user.phone}</span>
             <button
               onClick={() => logout()}
               style={{
                 background: 'transparent',
-                border: '1px solid var(--tuite-gray-600)',
-                color: 'var(--tuite-white)',
-                padding: '6px 12px',
-                borderRadius: 'var(--tuite-radius-md)',
+                border: '1px solid var(--tuite-border)',
+                color: 'var(--tuite-text)',
+                padding: '6px 16px',
+                borderRadius: 'var(--tuite-radius-full)',
                 cursor: 'pointer',
                 fontSize: '13px',
               }}
@@ -76,7 +78,10 @@ export default function SystemAdminLayout({ children }: { children: React.ReactN
       )}
 
       {/* Main Content Area */}
-      <main style={{ padding: pathname === '/system-admin/login' ? '0' : 'var(--tuite-space-xl)' }}>
+      <main
+        className={pathname !== '/system-admin/login' ? 'system-admin-main' : undefined}
+        style={{ padding: pathname === '/system-admin/login' ? '0' : 'var(--tuite-space-xl)' }}
+      >
         {children}
       </main>
     </div>

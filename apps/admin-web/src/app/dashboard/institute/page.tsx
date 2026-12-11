@@ -164,7 +164,7 @@ export default function InstitutePage() {
               onChange={(e) => handleChange('logoUrl', e.target.value)}
               id="institute-logo"
             />
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--tuite-space-md)' }}>
+            <div className="form-grid-2">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label htmlFor="institute-primary-color" style={{ fontSize: '14px', fontWeight: 500, color: 'var(--tuite-gray-700)' }}>
                   Primary Color

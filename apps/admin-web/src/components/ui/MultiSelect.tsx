@@ -71,17 +71,17 @@ export function MultiSelect({
         onClick={() => setIsOpen(!isOpen)}
         style={{
           width: '100%',
-          padding: '10px 14px',
+          padding: '12px',
           fontSize: '14px',
           fontFamily: 'var(--tuite-font-sans)',
-          border: `1.5px solid ${error ? 'var(--tuite-error)' : isOpen ? 'var(--tuite-color-primary)' : 'var(--tuite-gray-300)'}`,
+          border: `1px solid ${error ? 'var(--tuite-error)' : isOpen ? 'var(--tuite-color-primary)' : 'var(--tuite-border)'}`,
           borderRadius: 'var(--tuite-radius-md)',
           backgroundColor: 'var(--tuite-white)',
           color: selectedLabels.length > 0 ? 'var(--tuite-gray-900)' : 'var(--tuite-gray-400)',
           textAlign: 'left',
           cursor: 'pointer',
           transition: 'border-color var(--tuite-transition-fast)',
-          boxShadow: isOpen ? '0 0 0 3px var(--tuite-color-primary-light)' : 'none',
+          boxShadow: isOpen ? '0 0 0 1px var(--tuite-color-primary)' : 'none',
         }}
       >
         {selectedLabels.length > 0 ? selectedLabels.join(', ') : placeholder}

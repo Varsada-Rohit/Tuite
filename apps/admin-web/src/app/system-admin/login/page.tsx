@@ -74,7 +74,7 @@ export default function SystemAdminLoginPage() {
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--tuite-gray-50)' }}>
-      <div style={{ width: '100%', maxWidth: '400px', padding: 'var(--tuite-space-xl)', backgroundColor: 'var(--tuite-white)', borderRadius: 'var(--tuite-radius-xl)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)' }}>
+      <div style={{ width: '100%', maxWidth: '400px', padding: 'var(--tuite-space-xl)', backgroundColor: 'var(--tuite-white)', borderRadius: 'var(--tuite-radius-xl)', border: '1px solid var(--tuite-border)', boxShadow: 'var(--tuite-shadow-sm)' }}>
         <div style={{ textAlign: 'center', marginBottom: 'var(--tuite-space-xl)' }}>
           <h1 style={{ fontSize: '24px', fontWeight: 600, color: 'var(--tuite-gray-900)' }}>System Admin</h1>
           <p style={{ color: 'var(--tuite-gray-500)', fontSize: '14px', marginTop: '4px' }}>Restricted access</p>

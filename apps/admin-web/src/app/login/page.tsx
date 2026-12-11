@@ -107,7 +107,7 @@ export default function LoginPage() {
         alignItems: 'center',
         justifyContent: 'center',
         minHeight: '100vh',
-        background: `linear-gradient(135deg, var(--tuite-color-primary-dark) 0%, var(--tuite-color-primary) 50%, var(--tuite-color-secondary) 100%)`,
+        backgroundColor: 'var(--tuite-surface)',
         padding: 'var(--tuite-space-md)',
       }}
     >
@@ -117,7 +117,8 @@ export default function LoginPage() {
           maxWidth: '420px',
           backgroundColor: 'var(--tuite-white)',
           borderRadius: 'var(--tuite-radius-xl)',
-          boxShadow: 'var(--tuite-shadow-xl)',
+          border: '1px solid var(--tuite-border)',
+          boxShadow: 'var(--tuite-shadow-sm)',
           padding: 'var(--tuite-space-2xl)',
           animation: 'fadeIn 0.5s ease',
         }}
@@ -136,7 +137,7 @@ export default function LoginPage() {
                 fontSize: '32px',
                 fontWeight: 700,
                 fontFamily: 'var(--tuite-font-display)',
-                color: 'var(--tuite-color-primary)',
+                color: 'var(--tuite-text)',
                 marginBottom: 'var(--tuite-space-sm)',
               }}
             >

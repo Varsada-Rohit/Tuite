@@ -50,8 +50,8 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '480px' }: 
         style={{
           position: 'absolute',
           inset: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          backdropFilter: 'blur(4px)',
+          backgroundColor: 'rgba(29, 29, 31, 0.4)',
+          backdropFilter: 'blur(6px)',
           animation: 'overlayFadeIn var(--tuite-transition-base) ease',
         }}
       />
@@ -62,6 +62,7 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '480px' }: 
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        className="modal-dialog"
         style={{
           position: 'relative',
           width: '100%',
@@ -81,7 +82,7 @@ export function Modal({ isOpen, onClose, title, children, maxWidth = '480px' }: 
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: 'var(--tuite-space-lg)',
-            borderBottom: '1px solid var(--tuite-gray-200)',
+            borderBottom: '1px solid var(--tuite-border)',
           }}
         >
           <h2

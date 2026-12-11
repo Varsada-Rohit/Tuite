@@ -307,7 +307,7 @@ export default function StudentsPage() {
             Student Details
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--tuite-space-md)' }}>
+          <div className="form-grid-2">
             <Input
               label="Full Name"
               placeholder="Aarav Sharma"
@@ -346,7 +346,7 @@ export default function StudentsPage() {
             Parent / Guardian
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--tuite-space-md)' }}>
+          <div className="form-grid-2">
             <Input
               label="Parent Name"
               placeholder="Rajesh Sharma"

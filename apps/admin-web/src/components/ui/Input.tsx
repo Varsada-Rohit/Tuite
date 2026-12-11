@@ -32,10 +32,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           id={inputId}
           style={{
             width: '100%',
-            padding: '10px 14px',
+            padding: '12px',
             fontSize: '14px',
             fontFamily: 'var(--tuite-font-sans)',
-            border: `1.5px solid ${error ? 'var(--tuite-error)' : 'var(--tuite-gray-300)'}`,
+            border: `1px solid ${error ? 'var(--tuite-error)' : 'var(--tuite-border)'}`,
             borderRadius: 'var(--tuite-radius-md)',
             outline: 'none',
             transition: 'border-color var(--tuite-transition-fast), box-shadow var(--tuite-transition-fast)',
@@ -45,11 +45,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           }}
           onFocus={(e) => {
             e.target.style.borderColor = 'var(--tuite-color-primary)';
-            e.target.style.boxShadow = '0 0 0 3px var(--tuite-color-primary-light)';
+            e.target.style.boxShadow = '0 0 0 1px var(--tuite-color-primary)';
             props.onFocus?.(e);
           }}
           onBlur={(e) => {
-            e.target.style.borderColor = error ? 'var(--tuite-error)' : 'var(--tuite-gray-300)';
+            e.target.style.borderColor = error ? 'var(--tuite-error)' : 'var(--tuite-border)';
             e.target.style.boxShadow = 'none';
             props.onBlur?.(e);
           }}

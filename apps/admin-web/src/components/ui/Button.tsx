@@ -25,8 +25,8 @@ export function Button({
     justifyContent: 'center',
     gap: '8px',
     fontFamily: 'var(--tuite-font-sans)',
-    fontWeight: 600,
-    borderRadius: 'var(--tuite-radius-md)',
+    fontWeight: 500,
+    borderRadius: 'var(--tuite-radius-full)',
     border: 'none',
     cursor: disabled || isLoading ? 'not-allowed' : 'pointer',
     transition: 'all var(--tuite-transition-fast)',
@@ -37,23 +37,23 @@ export function Button({
   };
 
   const sizeStyles: Record<string, React.CSSProperties> = {
-    sm: { padding: '6px 14px', fontSize: '13px' },
-    md: { padding: '10px 20px', fontSize: '14px' },
-    lg: { padding: '14px 28px', fontSize: '16px' },
+    sm: { padding: '0 16px', height: '36px', fontSize: '13px' },
+    md: { padding: '0 22px', height: '44px', fontSize: '15px' },
+    lg: { padding: '0 28px', height: '52px', fontSize: '16px' },
   };
 
   const variantStyles: Record<string, React.CSSProperties> = {
     primary: {
       backgroundColor: 'var(--tuite-color-primary)',
-      color: '#FFFFFF',
+      color: 'var(--tuite-color-on-primary)',
     },
     secondary: {
       backgroundColor: 'var(--tuite-color-secondary)',
-      color: '#FFFFFF',
+      color: 'var(--tuite-color-on-secondary)',
     },
     outline: {
       backgroundColor: 'transparent',
-      color: 'var(--tuite-color-primary)',
+      color: 'var(--tuite-color-primary-text)',
       border: '1.5px solid var(--tuite-color-primary)',
     },
     ghost: {
