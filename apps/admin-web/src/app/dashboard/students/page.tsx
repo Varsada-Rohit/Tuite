@@ -101,22 +101,32 @@ export default function StudentsPage() {
     setIsSaving(true);
     setError('');
 
+    const toOpt = (v?: string) => v?.trim() || undefined;
     try {
       if (editingId) {
         await api.patch<StudentProfile>(`/api/v1/students/${editingId}`, {
           fullName: form.fullName,
-          phone: form.phone,
-          email: form.email,
+          phone: toOpt(form.phone),
+          email: toOpt(form.email),
           gender: form.gender,
-          enrollmentDate: form.enrollmentDate || undefined,
-          parentName: form.parentName,
-          parentPhone: form.parentPhone,
-          parentEmail: form.parentEmail,
-          address: form.address,
+          enrollmentDate: toOpt(form.enrollmentDate),
+          parentName: toOpt(form.parentName),
+          parentPhone: toOpt(form.parentPhone),
+          parentEmail: toOpt(form.parentEmail),
+          address: toOpt(form.address),
         });
         setSuccessMessage(`Student "${form.fullName}" updated successfully.`);
       } else {
-        await api.post<StudentProfile>('/api/v1/students', form);
+        await api.post<StudentProfile>('/api/v1/students', {
+          ...form,
+          phone: toOpt(form.phone),
+          email: toOpt(form.email),
+          enrollmentDate: toOpt(form.enrollmentDate),
+          parentName: toOpt(form.parentName),
+          parentPhone: toOpt(form.parentPhone),
+          parentEmail: toOpt(form.parentEmail),
+          address: toOpt(form.address),
+        });
         setSuccessMessage(`Student "${form.fullName}" enrolled successfully.`);
       }
       setIsModalOpen(false);
