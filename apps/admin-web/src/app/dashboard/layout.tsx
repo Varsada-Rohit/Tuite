@@ -5,6 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { useTheme } from '@/lib/theme-provider';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
+import { Button } from '@/components/ui/Button';
 import type { FeatureName } from '@tuite/shared-types';
 
 const NAV_ITEMS = [
@@ -159,31 +160,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div style={{ fontSize: '11px', color: 'var(--tuite-text-muted)', marginBottom: '12px' }}>
             {user?.role}
           </div>
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
+            fullWidth
             onClick={() => { logout(); router.replace('/login'); }}
-            style={{
-              width: '100%',
-              padding: '8px',
-              fontSize: '13px',
-              fontWeight: 500,
-              color: 'var(--tuite-text-muted)',
-              backgroundColor: 'transparent',
-              border: '1px solid var(--tuite-border)',
-              borderRadius: 'var(--tuite-radius-full)',
-              cursor: 'pointer',
-              transition: 'all var(--tuite-transition-fast)',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'var(--tuite-surface)';
-              e.currentTarget.style.color = 'var(--tuite-text)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'transparent';
-              e.currentTarget.style.color = 'var(--tuite-text-muted)';
-            }}
           >
             Sign Out
-          </button>
+          </Button>
         </div>
       </aside>
 

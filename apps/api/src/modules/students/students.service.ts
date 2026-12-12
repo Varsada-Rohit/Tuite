@@ -19,17 +19,20 @@ export class StudentsService {
   /**
    * List all students for a tenant with optional search.
    */
-  async findAll(tenantId: string, search?: string) {
+  async findAll(tenantId: string, search?: string, batchId?: string) {
     const students = await this.prisma.withTenant(tenantId).student.findMany({
-      where: search
-        ? {
-            OR: [
-              { full_name: { contains: search, mode: 'insensitive' } },
-              { phone: { contains: search } },
-              { parent_phone: { contains: search } },
-            ],
-          }
-        : undefined,
+      where: {
+        ...(search
+          ? {
+              OR: [
+                { full_name: { contains: search, mode: 'insensitive' } },
+                { phone: { contains: search } },
+                { parent_phone: { contains: search } },
+              ],
+            }
+          : {}),
+        ...(batchId ? { batches: { some: { batch_id: batchId } } } : {}),
+      },
       orderBy: { created_at: 'desc' },
       include: {
         batches: {

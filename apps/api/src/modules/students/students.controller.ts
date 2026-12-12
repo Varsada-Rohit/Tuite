@@ -35,12 +35,14 @@ export class StudentsController {
   @Roles(Role.OWNER, Role.TEACHER)
   @ApiOperation({ summary: 'List students for the tenant' })
   @ApiQuery({ name: 'search', required: false, description: 'Search by name or phone' })
+  @ApiQuery({ name: 'batchId', required: false, description: 'Filter by batch UUID' })
   @ApiResponse({ status: 200, description: 'Students retrieved successfully' })
   async findAll(
     @CurrentTenant() tenantId: string,
     @Query('search') search?: string,
+    @Query('batchId') batchId?: string,
   ) {
-    return this.studentsService.findAll(tenantId, search);
+    return this.studentsService.findAll(tenantId, search, batchId);
   }
 
   /**

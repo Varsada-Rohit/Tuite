@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import type { CreateBatchRequest } from '@tuite/shared-types';
+import type { CreateBatchRequest, StudentProfile } from '@tuite/shared-types';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
 import { DataTable } from '@/components/ui/DataTable';
+import { BatchStudentsModal } from './BatchStudentsModal';
 
 interface BatchRow {
   id: string;
@@ -24,6 +25,9 @@ export default function BatchesPage() {
   const [form, setForm] = useState<CreateBatchRequest>({ name: '', description: '' });
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState('');
+  const [selectedBatch, setSelectedBatch] = useState<BatchRow | null>(null);
+  const [batchStudents, setBatchStudents] = useState<StudentProfile[]>([]);
+  const [isStudentsLoading, setIsStudentsLoading] = useState(false);
 
   const fetchBatches = useCallback(async () => {
     setIsLoading(true);
@@ -58,6 +62,25 @@ export default function BatchesPage() {
     }
   };
 
+  const openStudentsModal = useCallback(async (batch: BatchRow) => {
+    setSelectedBatch(batch);
+    setBatchStudents([]);
+    setIsStudentsLoading(true);
+    try {
+      const data = await api.get<StudentProfile[]>(`/api/v1/students?batchId=${batch.id}`);
+      setBatchStudents(data);
+    } catch (err) {
+      console.error('Failed to fetch batch students', err);
+    } finally {
+      setIsStudentsLoading(false);
+    }
+  }, []);
+
+  const closeStudentsModal = useCallback(() => {
+    setSelectedBatch(null);
+    setBatchStudents([]);
+  }, []);
+
   const handleDelete = async (id: string) => {
     if (!window.confirm('Deactivate this batch? It can be reactivated later.')) return;
 
@@ -70,79 +93,87 @@ export default function BatchesPage() {
   };
 
   const columns = [
-    { key: 'name', header: 'Batch Name', render: (b: BatchRow) => (
-      <span style={{ fontWeight: 500, color: 'var(--tuite-gray-900)' }}>{b.name}</span>
-    )},
-    { key: 'description', header: 'Description', render: (b: BatchRow) => (
-      <span style={{ color: 'var(--tuite-gray-500)' }}>{b.description || '—'}</span>
-    )},
-    { key: 'teacherCount', header: 'Teachers', width: '100px', render: (b: BatchRow) => (
-      <span
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          minWidth: '28px',
-          padding: '2px 10px',
-          fontSize: '12px',
-          fontWeight: 600,
-          borderRadius: 'var(--tuite-radius-full)',
-          backgroundColor: 'var(--tuite-color-primary-light)',
-          color: 'var(--tuite-color-primary)',
-        }}
-      >
-        {b.teacherCount}
-      </span>
-    )},
-    { key: 'isActive', header: 'Status', width: '100px', render: (b: BatchRow) => (
-      <span
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '6px',
-          fontSize: '12px',
-          fontWeight: 500,
-          color: b.isActive ? 'var(--tuite-success)' : 'var(--tuite-gray-400)',
-        }}
-      >
+    {
+      key: 'name',
+      header: 'Batch Name',
+      render: (b: BatchRow) => (
+        <span style={{ fontWeight: 500, color: 'var(--tuite-gray-900)' }}>{b.name}</span>
+      ),
+    },
+    {
+      key: 'description',
+      header: 'Description',
+      render: (b: BatchRow) => (
+        <span style={{ color: 'var(--tuite-gray-500)' }}>{b.description || '—'}</span>
+      ),
+    },
+    {
+      key: 'teacherCount',
+      header: 'Teachers',
+      width: '100px',
+      render: (b: BatchRow) => (
         <span
           style={{
-            width: '6px',
-            height: '6px',
-            borderRadius: '50%',
-            backgroundColor: b.isActive ? 'var(--tuite-success)' : 'var(--tuite-gray-400)',
-          }}
-        />
-        {b.isActive ? 'Active' : 'Inactive'}
-      </span>
-    )},
-    { key: 'actions', header: '', width: '80px', render: (b: BatchRow) => (
-      b.isActive ? (
-        <button
-          onClick={() => handleDelete(b.id)}
-          style={{
-            padding: '4px 10px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minWidth: '28px',
+            padding: '2px 10px',
             fontSize: '12px',
-            color: 'var(--tuite-error)',
-            backgroundColor: 'transparent',
-            border: '1px solid var(--tuite-error)',
-            borderRadius: 'var(--tuite-radius-sm)',
-            cursor: 'pointer',
-            transition: 'all var(--tuite-transition-fast)',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = 'var(--tuite-error)';
-            e.currentTarget.style.color = 'var(--tuite-white)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = 'transparent';
-            e.currentTarget.style.color = 'var(--tuite-error)';
+            fontWeight: 600,
+            borderRadius: 'var(--tuite-radius-full)',
+            backgroundColor: 'var(--tuite-color-primary-light)',
+            color: 'var(--tuite-color-primary)',
           }}
         >
-          Deactivate
-        </button>
-      ) : null
-    )},
+          {b.teacherCount}
+        </span>
+      ),
+    },
+    {
+      key: 'isActive',
+      header: 'Status',
+      width: '100px',
+      render: (b: BatchRow) => (
+        <span
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            fontSize: '12px',
+            fontWeight: 500,
+            color: b.isActive ? 'var(--tuite-success)' : 'var(--tuite-gray-400)',
+          }}
+        >
+          <span
+            style={{
+              width: '6px',
+              height: '6px',
+              borderRadius: '50%',
+              backgroundColor: b.isActive ? 'var(--tuite-success)' : 'var(--tuite-gray-400)',
+            }}
+          />
+          {b.isActive ? 'Active' : 'Inactive'}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      header: '',
+      width: '160px',
+      render: (b: BatchRow) => (
+        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+          <Button size="sm" variant="outline" onClick={() => openStudentsModal(b)}>
+            Students
+          </Button>
+          {b.isActive ? (
+            <Button size="sm" variant="danger" onClick={() => handleDelete(b.id)}>
+              Deactivate
+            </Button>
+          ) : null}
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -152,9 +183,7 @@ export default function BatchesPage() {
         <p style={{ color: 'var(--tuite-gray-500)', fontSize: '14px' }}>
           Manage your classes and batches. Assign teachers from the Staff page.
         </p>
-        <Button onClick={() => setIsModalOpen(true)}>
-          + New Batch
-        </Button>
+        <Button onClick={() => setIsModalOpen(true)}>+ New Batch</Button>
       </div>
 
       {/* Data Table */}
@@ -166,11 +195,30 @@ export default function BatchesPage() {
         emptyMessage="No batches yet. Create your first batch to get started."
       />
 
+      {/* Students Modal */}
+      <BatchStudentsModal
+        batch={selectedBatch}
+        students={batchStudents}
+        isLoading={isStudentsLoading}
+        onClose={closeStudentsModal}
+      />
+
       {/* Create Modal */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Create New Batch">
-        <form onSubmit={handleCreate} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--tuite-space-md)' }}>
+        <form
+          onSubmit={handleCreate}
+          style={{ display: 'flex', flexDirection: 'column', gap: 'var(--tuite-space-md)' }}
+        >
           {error && (
-            <div style={{ padding: '10px', backgroundColor: 'var(--tuite-error-light)', color: 'var(--tuite-error)', borderRadius: 'var(--tuite-radius-md)', fontSize: '13px' }}>
+            <div
+              style={{
+                padding: '10px',
+                backgroundColor: 'var(--tuite-error-light)',
+                color: 'var(--tuite-error)',
+                borderRadius: 'var(--tuite-radius-md)',
+                fontSize: '13px',
+              }}
+            >
               {error}
             </div>
           )}
@@ -183,7 +231,10 @@ export default function BatchesPage() {
             id="batch-name"
           />
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <label htmlFor="batch-description" style={{ fontSize: '14px', fontWeight: 500, color: 'var(--tuite-gray-700)' }}>
+            <label
+              htmlFor="batch-description"
+              style={{ fontSize: '14px', fontWeight: 500, color: 'var(--tuite-gray-700)' }}
+            >
               Description (optional)
             </label>
             <textarea
@@ -204,7 +255,14 @@ export default function BatchesPage() {
               }}
             />
           </div>
-          <div style={{ display: 'flex', gap: 'var(--tuite-space-sm)', justifyContent: 'flex-end', marginTop: 'var(--tuite-space-sm)' }}>
+          <div
+            style={{
+              display: 'flex',
+              gap: 'var(--tuite-space-sm)',
+              justifyContent: 'flex-end',
+              marginTop: 'var(--tuite-space-sm)',
+            }}
+          >
             <Button type="button" variant="ghost" onClick={() => setIsModalOpen(false)}>
               Cancel
             </Button>
