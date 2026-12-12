@@ -11,6 +11,7 @@ interface FetchOptions extends Omit<RequestInit, 'body'> {
 
 class ApiClient {
   private accessToken: string | null = null;
+  private onUnauthorized: (() => Promise<boolean>) | null = null;
 
   setAccessToken(token: string | null) {
     this.accessToken = token;
@@ -20,23 +21,49 @@ class ApiClient {
     return this.accessToken;
   }
 
+  // AuthProvider registers this to silently refresh the access token on 401.
+  // Returns true if a new token was obtained, false if the session is dead.
+  setOnUnauthorized(cb: (() => Promise<boolean>) | null) {
+    this.onUnauthorized = cb;
+  }
+
   async fetch<T>(path: string, options: FetchOptions = {}): Promise<T> {
     const { body, headers: customHeaders, ...rest } = options;
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      ...(customHeaders as Record<string, string>),
+    const buildHeaders = (): Record<string, string> => {
+      const h: Record<string, string> = {
+        'Content-Type': 'application/json',
+        ...(customHeaders as Record<string, string>),
+      };
+      if (this.accessToken) h['Authorization'] = `Bearer ${this.accessToken}`;
+      return h;
     };
 
-    if (this.accessToken) {
-      headers['Authorization'] = `Bearer ${this.accessToken}`;
-    }
+    const rawBody = body ? JSON.stringify(body) : undefined;
 
     const response = await fetch(`${API_BASE_URL}${path}`, {
       ...rest,
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
+      headers: buildHeaders(),
+      body: rawBody,
     });
+
+    // On 401, attempt a silent token refresh and retry once.
+    if (response.status === 401 && this.onUnauthorized && !options.headers) {
+      const refreshed = await this.onUnauthorized();
+      if (refreshed) {
+        const retry = await fetch(`${API_BASE_URL}${path}`, {
+          ...rest,
+          headers: buildHeaders(),
+          body: rawBody,
+        });
+        if (retry.ok) {
+          if (retry.status === 204) return undefined as T;
+          return retry.json();
+        }
+        const retryError = await retry.json().catch(() => ({ detail: 'Unknown error' }));
+        throw new ApiError(retry.status, retryError.message ?? retryError.detail ?? 'Request failed', retryError);
+      }
+    }
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({ detail: 'Unknown error' }));

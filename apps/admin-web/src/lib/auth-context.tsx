@@ -24,6 +24,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const initializedRef = useRef(false);
 
+  const clearSession = useCallback(() => {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_KEY);
+    api.setAccessToken(null);
+    setUser(null);
+  }, []);
+
+  // Called by ApiClient on 401 — rotates tokens silently, returns true if successful.
+  const silentRefresh = useCallback(async (): Promise<boolean> => {
+    const storedRefresh = localStorage.getItem(REFRESH_KEY);
+    if (!storedRefresh) return false;
+    try {
+      const response = await api.post<AuthResponse>('/api/v1/auth/refresh', {
+        refreshToken: storedRefresh,
+      });
+      api.setAccessToken(response.accessToken);
+      localStorage.setItem(TOKEN_KEY, response.accessToken);
+      localStorage.setItem(REFRESH_KEY, response.refreshToken);
+      return true;
+    } catch {
+      clearSession();
+      return false;
+    }
+  }, [clearSession]);
+
+  // Register/unregister the refresh callback with the API client.
+  useEffect(() => {
+    api.setOnUnauthorized(silentRefresh);
+    return () => api.setOnUnauthorized(null);
+  }, [silentRefresh]);
+
   // Restore session from stored token on mount
   useEffect(() => {
     if (initializedRef.current) return;
@@ -43,13 +74,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const me = await api.get<MeResponse>('/api/v1/users/me');
       setUser(me);
     } catch {
-      // Token invalid — clear session
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(REFRESH_KEY);
-      api.setAccessToken(null);
-      setUser(null);
+      clearSession();
     }
-  }, []);
+  }, [clearSession]);
 
   const login = useCallback(async (firebaseIdToken: string, tenantSlug: string) => {
     const response = await api.post<AuthResponse>('/api/v1/auth/verify-phone', {
@@ -78,11 +105,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [fetchMe]);
 
   const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(REFRESH_KEY);
-    api.setAccessToken(null);
-    setUser(null);
-  }, []);
+    clearSession();
+  }, [clearSession]);
 
   const refreshUser = useCallback(async () => {
     await fetchMe();

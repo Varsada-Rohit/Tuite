@@ -18,13 +18,16 @@ export default function SystemAdminLoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
+  const recaptchaVerifierRef = React.useRef<RecaptchaVerifier | null>(null);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && !window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(getFirebaseAuth(), 'recaptcha-container', {
-        size: 'invisible',
-      });
-    }
+    recaptchaVerifierRef.current = new RecaptchaVerifier(getFirebaseAuth(), 'recaptcha-container', {
+      size: 'invisible',
+    });
+    return () => {
+      recaptchaVerifierRef.current?.clear();
+      recaptchaVerifierRef.current = null;
+    };
   }, []);
 
   const handleSendOtp = async (e: React.FormEvent) => {
@@ -35,13 +38,12 @@ export default function SystemAdminLoginPage() {
     setError('');
 
     try {
-      const appVerifier = window.recaptchaVerifier;
-      const confirmation = await signInWithPhoneNumber(getFirebaseAuth(), phone, appVerifier);
+      const confirmation = await signInWithPhoneNumber(getFirebaseAuth(), phone, recaptchaVerifierRef.current!);
       setConfirmationResult(confirmation);
       setStep(2);
     } catch (err: any) {
       setError(err.message || 'Failed to send OTP. Ensure phone format is +919876543210');
-      window.recaptchaVerifier?.render().then((widgetId) => {
+      recaptchaVerifierRef.current?.render().then((widgetId) => {
         (window as any).grecaptcha.reset(widgetId);
       });
     } finally {
