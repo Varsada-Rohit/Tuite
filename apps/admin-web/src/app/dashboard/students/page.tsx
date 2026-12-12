@@ -18,6 +18,7 @@ const INITIAL_FORM: CreateStudentRequest = {
   fullName: '',
   phone: '',
   email: '',
+  enrollmentDate: new Date().toISOString().split('T')[0],
   parentName: '',
   parentPhone: '',
   parentEmail: '',
@@ -83,6 +84,7 @@ export default function StudentsPage() {
       phone: student.phone || '',
       email: student.email || '',
       gender: (student.gender as Gender) || undefined,
+      enrollmentDate: student.enrollmentDate || '',
       parentName: student.parentName || '',
       parentPhone: student.parentPhone || '',
       parentEmail: student.parentEmail || '',
@@ -106,6 +108,7 @@ export default function StudentsPage() {
           phone: form.phone,
           email: form.email,
           gender: form.gender,
+          enrollmentDate: form.enrollmentDate || undefined,
           parentName: form.parentName,
           parentPhone: form.parentPhone,
           parentEmail: form.parentEmail,
@@ -196,6 +199,18 @@ export default function StudentsPage() {
             ))
           )}
         </div>
+      ),
+    },
+    {
+      key: 'enrollmentDate',
+      header: 'Enrolled',
+      width: '110px',
+      render: (s: StudentProfile) => (
+        <span style={{ fontSize: '13px', color: 'var(--tuite-gray-700)' }}>
+          {s.enrollmentDate
+            ? new Date(s.enrollmentDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+            : '—'}
+        </span>
       ),
     },
     {
@@ -325,14 +340,23 @@ export default function StudentsPage() {
             />
           </div>
 
-          <Input
-            label="Email (optional)"
-            placeholder="student@example.com"
-            value={form.email || ''}
-            onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-            type="email"
-            id="student-email"
-          />
+          <div className="form-grid-2">
+            <Input
+              label="Joining / Enrollment Date"
+              type="date"
+              value={form.enrollmentDate || ''}
+              onChange={(e) => setForm((p) => ({ ...p, enrollmentDate: e.target.value }))}
+              id="student-enrollment-date"
+            />
+            <Input
+              label="Email (optional)"
+              placeholder="student@example.com"
+              value={form.email || ''}
+              onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+              type="email"
+              id="student-email"
+            />
+          </div>
 
           <Input
             label="Address (optional)"

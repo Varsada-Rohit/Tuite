@@ -13,6 +13,7 @@ export interface Student {
   email: string | null;
   gender: Gender | null;
   dateOfBirth: string | null;
+  enrollmentDate: string | null;
   address: string | null;
   parentName: string | null;
   parentPhone: string | null;
@@ -34,6 +35,7 @@ export interface CreateStudentRequest {
   email?: string;
   gender?: Gender;
   dateOfBirth?: string;
+  enrollmentDate?: string;
   address?: string;
   parentName?: string;
   parentPhone?: string;
@@ -48,6 +50,7 @@ export interface UpdateStudentRequest {
   email?: string;
   gender?: Gender;
   dateOfBirth?: string;
+  enrollmentDate?: string;
   address?: string;
   parentName?: string;
   parentPhone?: string;

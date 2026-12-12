@@ -39,6 +39,11 @@ export class UpdateStudentDto {
   @IsDateString()
   dateOfBirth?: string;
 
+  @ApiPropertyOptional({ example: '2026-06-01', description: 'Enrollment / joining date (YYYY-MM-DD)' })
+  @IsOptional()
+  @IsDateString()
+  enrollmentDate?: string;
+
   @ApiPropertyOptional({ example: '123 Main St, City' })
   @IsOptional()
   @IsString()

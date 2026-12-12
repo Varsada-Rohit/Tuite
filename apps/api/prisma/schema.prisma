@@ -175,8 +175,9 @@ model Student {
   phone         String?   @db.VarChar(20)
   email         String?   @db.VarChar(320)
   gender        Gender?
-  date_of_birth DateTime? @db.Date
-  address       String?   @db.Text
+  date_of_birth   DateTime? @db.Date
+  enrollment_date DateTime? @db.Date
+  address         String?   @db.Text
 
   // Parent contact details
   parent_name   String?   @db.VarChar(255)
